@@ -1,3 +1,5 @@
+https://github.com/lazyc0d3/YAESU-esp32-CYD-CatDisplay/blob/main/esp32%20CYD%20display.jpeg
+
 # FT818 CAT display (ESP32-2432S028 "CYD")
 
 Display-only CAT monitor for a Yaesu transceiver on the 2.8" 320x240 CYD. Based on F6CZV's
