@@ -428,6 +428,7 @@ class FT857D
 	void getCW_MTR_Conf(byte &MTR,bool &KYR,bool &BK); // new function F6CZV
 	void getAGC_DSP_Conf(bool &AGC,bool &DBF,bool &DNR, bool &DNF); // new function F6CZV
 	bool getSPLIT_status(); // new function F6CZV
+	byte readEEPROM(unsigned int addr); // reads one byte of the radio EEPROM (undocumented CAT command 0xBB)
 	void flushRX();
 	
 

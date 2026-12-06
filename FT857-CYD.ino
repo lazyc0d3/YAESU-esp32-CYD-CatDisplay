@@ -7,7 +7,7 @@
 
   Display only: no touch, no Wi-Fi, no web server.
   - 320x240 landscape "cyber" UI: seven-segment frequency with ghost digits and a scrolling
-    tuning ruler, segmented ramp S-meter with peak hold, neon chips for VFO / SPLIT / mode / DSP.
+    tuning ruler, segmented ramp S-meter with peak hold, neon chips for VFO / SPLIT / mode / AGC / NB / TX power.
   - Frequency and S-meter panels are drawn off-screen (TFT_eSprite): no flicker.
   - "NO LINK" state when the radio does not answer; the UI keeps running.
   - DEMO_MODE simulates a radio so the UI can be tested on the bench.
@@ -84,10 +84,10 @@ FT857D radio;
 // radio state
 bool   On_Air = false;
 bool   Split = false;
-bool   Keyer = false, Break_In = false;
-byte   MeterConf;
 String VFO1 = "a";
-bool   DNF = false, DNR = false, DBF = false, AGC = false;
+uint8_t agcMode = 0;                      // 0 AUTO, 1 FAST, 2 SLOW, 3 OFF   (EEPROM 0x57 bits 1-0)
+bool   nbOn = false;                      // noise blanker                    (EEPROM 0x57 bit 5)
+uint8_t txPwr = 0;                        // 0 HIGH, 1 L3, 2 L2, 3 L1         (EEPROM 0x79 bits 1-0)
 String radmode = "   ";
 unsigned long frequency_int = 0;          // frequency in units of 10 Hz
 bool   linkOK = false;
@@ -205,8 +205,9 @@ void demoStep(uint32_t now) {
   On_Air = ((now / 1000) % 30) >= 26;      // simulated TX every 30 s for 4 s
   if (!On_Air) sLevel = constrain(sLevel + (int)random(-2, 3), 0, 15);
   else sLevel = 0;
-  DNR = true; DBF = false; DNF = (now / 5000) % 2;
-  Keyer = true; Break_In = false;
+  agcMode = (now / 7000) % 4;
+  nbOn = (now / 5000) % 2;
+  txPwr = (now / 11000) % 4;
 }
 #else
 void pollFast() {                          // TX state + S-meter
@@ -229,9 +230,11 @@ void pollMid() {                           // frequency + mode (single CAT query
 void pollSlow() {                          // settings stored in the radio EEPROM
   VFO1  = radio.getVFO();
   Split = radio.getSPLIT_status();
-  radio.getAGC_DSP_Conf(AGC, DBF, DNR, DNF);
-  if (radmode == "CW " || radmode == "CWR") radio.getCW_MTR_Conf(MeterConf, Keyer, Break_In);
-  else { Keyer = false; Break_In = false; }
+  byte b57 = radio.readEEPROM(0x57);        // FT-817 memory map (KA7OEI): AGC mode, noise blanker
+  agcMode = b57 & 0x03;
+  nbOn    = b57 & 0x20;
+  byte b79 = radio.readEEPROM(0x79);        // TX power setting (all bands)
+  txPwr   = b79 & 0x03;
 }
 #endif
 
@@ -389,13 +392,13 @@ void drawModeRow() {
   glowTextAt(tft, m.c_str(), bx + bw / 2, by + bh / 2 + capHeight(fnt) / 2, 1, acc, C_CYAN_G, fnt);
 
   tft.setFreeFont(NULL);
-  chip(tft, 102, Y_MODE + 8, 44, 22, "DNR", linkOK && DNR, C_CYAN);
-  chip(tft, 150, Y_MODE + 8, 44, 22, "DNF", linkOK && DNF, C_CYAN);
-  chip(tft, 198, Y_MODE + 8, 44, 22, "DBF", linkOK && DBF, C_CYAN);
-  if (linkOK && (radmode == "CW " || radmode == "CWR")) {
-    chip(tft, 246, Y_MODE + 8, 36, 22, "KYR", Keyer, C_AMB);
-    chip(tft, 286, Y_MODE + 8, 28, 22, "BK", Break_In, C_AMB);
-  }
+  static const char *AGC_TXT[4] = {"AGC AUTO", "AGC FAST", "AGC SLOW", "AGC OFF"};
+  static const char *PWR_TXT[4] = {"PWR HIGH", "PWR L3", "PWR L2", "PWR L1"};
+  chip(tft, 102, Y_MODE + 8, 78, 22, linkOK ? AGC_TXT[agcMode & 3] : "AGC --", linkOK,
+       (agcMode == 3) ? C_AMB : C_CYAN);                       // AGC off = S-meter stops working: amber
+  chip(tft, 186, Y_MODE + 8, 36, 22, "NB", linkOK && nbOn, C_CYAN);
+  chip(tft, 228, Y_MODE + 8, 78, 22, linkOK ? PWR_TXT[txPwr & 3] : "PWR --", linkOK,
+       (txPwr == 0) ? C_AMB : C_CYAN);                         // full power: amber
 }
 
 // ---------------------------------- S-meter ----------------------------------
@@ -476,9 +479,8 @@ void render(uint32_t now) {
   String mn = modeName();
   uint32_t m = 0;
   for (size_t i = 0; i < mn.length(); i++) m = m * 31 + (uint8_t)mn[i];
-  m ^= (DNR ? 0x10000000u : 0) | (DNF ? 0x20000000u : 0) | (DBF ? 0x40000000u : 0) |
-       (Keyer ? 0x80000000u : 0) | (Break_In ? 0x08000000u : 0) | (linkOK ? 0x04000000u : 0) |
-       (On_Air ? 0x02000000u : 0);
+  m ^= ((uint32_t)(agcMode & 3) << 24) | (nbOn ? 0x04000000u : 0) | ((uint32_t)(txPwr & 3) << 27) |
+       (linkOK ? 0x20000000u : 0) | (On_Air ? 0x40000000u : 0);
   if (m != sigM) { sigM = m; drawModeRow(); }
 
   uint8_t fs = (On_Air ? 2 : 0) | (linkOK ? 1 : 0);
