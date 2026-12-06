@@ -1,4 +1,5 @@
-https://github.com/lazyc0d3/YAESU-esp32-CYD-CatDisplay/blob/main/esp32%20CYD%20display.jpeg
+<img width="960" height="1280" alt="esp32 CYD display" src="https://github.com/user-attachments/assets/a4ebc3fe-35a7-46c0-bea9-3dce8b6f9bd1" />
+
 
 # FT818 CAT display (ESP32-2432S028 "CYD")
 
