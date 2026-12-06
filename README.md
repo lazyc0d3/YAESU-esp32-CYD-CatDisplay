@@ -5,8 +5,6 @@ https://github.com/lazyc0d3/YAESU-esp32-CYD-CatDisplay/blob/main/esp32%20CYD%20d
 Display-only CAT monitor for a Yaesu transceiver on the 2.8" 320x240 CYD. Based on F6CZV's
 *FT857-Web-browser-CAT-ESP32*; touch and the web server have been removed.
 
-> **Status:** not compiled or run on hardware by the author of this port. The sketch passes a syntax
-> check against stub headers. Start with `DEMO_MODE 1`.
 
 ## Files
 
