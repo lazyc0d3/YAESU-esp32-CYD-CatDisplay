@@ -1,3 +1,5 @@
+<img width="960" height="1280" alt="cat display" src="https://github.com/user-attachments/assets/409b9c61-2bd2-4522-88fa-efbbfa26e44c" />
+
 
 # FT818 CAT display (ESP32-2432S028 "CYD")
 
