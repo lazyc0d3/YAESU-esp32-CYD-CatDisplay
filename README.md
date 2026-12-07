@@ -1,3 +1,6 @@
+<img width="960" height="1280" alt="cat display" src="https://github.com/user-attachments/assets/bdf8938a-c517-445d-bd42-fb6177f420ca" />
+
+
 # FT818 CAT display (ESP32-2432S028 "CYD") - FT-991A style theme
 
 Display-only CAT monitor for a Yaesu FT-817/818 family transceiver on the 2.8" 320x240 CYD, styled after
