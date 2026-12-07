@@ -525,6 +525,20 @@ void FT857D::sendByte(byte cmd) {
 	rigCat.write(cmd);
 }
 
+byte FT857D::getTxStatus() { return singleCmd(CAT_TX_DATA_CMD); }
+
+byte FT857D::getRxStatus() { return singleCmd(CAT_RX_DATA_CMD); }
+
+// Read the two bytes (addr and addr+1) that the radio returns for one 0xBB command.
+void FT857D::readEEPROMPair(unsigned int addr, byte &b0, byte &b1) {
+	byte cmd[5] = {(byte)(addr >> 8), (byte)(addr & 0xFF), 0x00, 0x00, CAT_EEPROM_READ_CMD};
+	sendCmd(cmd, 5);
+	b0 = getByte();
+	b1 = getByte();
+}
+
+//********************************************************************
+
 // Read one byte of the radio EEPROM with the undocumented command 0xBB.
 // The radio answers with TWO bytes (addr and addr+1): both are consumed, the first is returned.
 byte FT857D::readEEPROM(unsigned int addr) {

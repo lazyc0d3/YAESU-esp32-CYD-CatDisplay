@@ -428,6 +428,9 @@ class FT857D
 	void getCW_MTR_Conf(byte &MTR,bool &KYR,bool &BK); // new function F6CZV
 	void getAGC_DSP_Conf(bool &AGC,bool &DBF,bool &DNR, bool &DNF); // new function F6CZV
 	bool getSPLIT_status(); // new function F6CZV
+	byte getTxStatus(); // raw TX status byte (0xF7): low nibble = power meter, bit 6 = HI SWR; 0xFF in receive
+	byte getRxStatus(); // raw RX status byte (0xE7): low nibble = S-meter
+	void readEEPROMPair(unsigned int addr, byte &b0, byte &b1); // both bytes the radio returns (addr, addr+1)
 	byte readEEPROM(unsigned int addr); // reads one byte of the radio EEPROM (undocumented CAT command 0xBB)
 	void flushRX();
 	
